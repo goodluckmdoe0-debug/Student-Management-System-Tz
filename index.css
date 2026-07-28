@@ -1,0 +1,118 @@
+/* ==========================================================================
+   GLOBAL RESET & BASE STYLES
+   ========================================================================== */
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+}
+
+body {
+    background-color: #f4f6f9;
+    color: #333333;
+    line-height: 1.5;
+    
+    /* FIX FOR STATUS BAR OVERLAP: 
+       Pushes the app content down safely below the phone's top icons/clock */
+    padding-top: max(35px, env(safe-area-inset-top));
+    padding-bottom: max(16px, env(safe-area-inset-bottom));
+}
+
+/* ==========================================================================
+   APP HEADER / TOP BAR
+   ========================================================================== */
+header, .header, .top-bar {
+    background-color: #1d61e7;
+    color: #ffffff;
+    padding: 16px;
+    text-align: center;
+    font-weight: 700;
+    font-size: 1.2rem;
+    letter-spacing: 0.5px;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+}
+
+/* ==========================================================================
+   MAIN CONTAINER & CARD STYLES
+   ========================================================================== */
+.container, main {
+    max-width: 500px;
+    margin: 0 auto;
+    padding: 16px;
+}
+
+.card {
+    background-color: #ffffff;
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 16px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+}
+
+/* ==========================================================================
+   INPUT FIELDS
+   ========================================================================== */
+input[type="text"],
+input[type="number"],
+select {
+    width: 100%;
+    padding: 12px 16px;
+    margin-bottom: 12px;
+    border: 1px solid #dcdfe6;
+    border-radius: 8px;
+    font-size: 0.95rem;
+    outline: none;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+input[type="text"]:focus,
+input[type="number"]:focus,
+select:focus {
+    border-color: #1d61e7;
+    box-shadow: 0 0 0 3px rgba(29, 97, 231, 0.15);
+}
+
+/* ==========================================================================
+   BUTTONS
+   ========================================================================== */
+button, .btn {
+    display: inline-block;
+    width: 100%;
+    padding: 12px;
+    background-color: #1d61e7;
+    color: #ffffff;
+    border: none;
+    border-radius: 8px;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    text-align: center;
+    transition: background-color 0.2s ease, transform 0.1s ease;
+}
+
+button:active, .btn:active {
+    transform: scale(0.98);
+    background-color: #154ec1;
+}
+
+button.secondary, .btn-secondary {
+    background-color: #e2e8f0;
+    color: #475569;
+}
+
+button.export, .btn-export {
+    background-color: #10b981;
+    color: #ffffff;
+}
+
+/* Grouping action buttons side-by-side */
+.button-group {
+    display: flex;
+    gap: 10px;
+    margin-top: 8px;
+}
+
+.button-group button {
+    flex: 1;
+}

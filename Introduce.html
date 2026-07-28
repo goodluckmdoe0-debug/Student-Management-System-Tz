@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Result Dashboard</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="hero">
+      <p class="eyebrow">Student marks dashboard</p>
+      <h1>Dashboard</h1>
+      <p class="welcome-text">Welcome, <span id="username">Student</span>!</p>
+    </div>
+
+    <div class="top-actions">
+      <a href="settings.html" class="icon-btn" aria-label="Open settings">
+        <i class="fa-solid fa-gear"></i>
+      </a>
+      <div class="profile-dropdown">
+        <div class="icon-btn" id="profileBtn" aria-label="Open profile menu">
+          <i class="fa-solid fa-user"></i>
+        </div>
+
+        <div id="profileMenu" class="profile-menu">
+          <p id="userName">MDOE</p>
+          <button type="button" onclick="logout()">Logout</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="dashboard-shell">
+    <section class="welcome-banner">
+      <div>
+        <p class="eyebrow">Signed in as</p>
+        <h2 id="welcomeName">Welcome back!</h2>
+        <p>Select a track to continue managing student marks.</p>
+      </div>
+      <div class="status-pill">Session active</div>
+    </section>
+
+    <section class="dashboard" aria-label="Academic tracks">
+      <a href="2.html" class="card blue">
+        <i class="fa-solid fa-flask"></i>
+        <h2>Science</h2>
+        <p>Open the Science marks tracker</p>
+      </a>
+
+      <a href="Arts.html" class="card green">
+        <i class="fa-solid fa-palette"></i>
+        <h2>Arts</h2>
+        <p>Manage Arts subject marks</p>
+      </a>
+
+      <a href="Business.html" class="card orange">
+        <i class="fa-solid fa-briefcase"></i>
+        <h2>Business</h2>
+        <p>Track Business combination marks</p>
+      </a>
+    </section>
+  </main>
+
+  <script src="script.js"></script>
+  <script>
+    function getUserSetting(key, fallback) {
+      const currentUser = localStorage.getItem("currentUser");
+      if (!currentUser) return fallback;
+
+      const userSettings = JSON.parse(localStorage.getItem("userSettings") || "{}");
+      if (userSettings[currentUser] && Object.prototype.hasOwnProperty.call(userSettings[currentUser], key)) {
+        return userSettings[currentUser][key];
+      }
+
+      return fallback;
+    }
+
+    const currentUser = localStorage.getItem("currentUser");
+    const isLoggedIn = localStorage.getItem("isLoggedIn") === "true";
+
+    if (!currentUser || !isLoggedIn) {
+      window.location.replace("Login.html");
+    } else {
+      const usernameElement = document.getElementById("username");
+      const welcomeNameElement = document.getElementById("welcomeName");
+      const userNameElement = document.getElementById("userName");
+
+      if (usernameElement) usernameElement.textContent = currentUser;
+      if (welcomeNameElement) welcomeNameElement.textContent = `Welcome back, ${currentUser}!`;
+      if (userNameElement) userNameElement.textContent = currentUser;
+    }
+
+    const isDarkTheme = getUserSetting("theme", "light") === "dark";
+    document.body.classList.toggle("dark", isDarkTheme);
+    document.documentElement.classList.toggle("dark", isDarkTheme);
+  </script>
+</body>
+</html>

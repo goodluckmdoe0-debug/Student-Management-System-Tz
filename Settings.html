@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Settings</title>
+    <link rel="stylesheet" href="Settings.css">
+    <style>
+      body { font-family: Arial, sans-serif; padding: 16px; max-width: 720px; margin: 0 auto; }
+      .topbar { display: flex; align-items: center; gap: 10px; margin-bottom: 16px; }
+      .section { background: white; border-radius: 14px; padding: 14px; margin-bottom: 12px; box-shadow: 0 6px 16px rgba(0,0,0,.06); }
+      .item { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid #e5e7eb; }
+      .item:last-child { border-bottom: none; }
+      .item button { padding: 10px 12px; border: none; border-radius: 10px; background: #2563eb; color: white; }
+      .modal-overlay { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.45); display: none; z-index: 1100; padding: 16px; }
+      .modal-card { margin: auto; width: min(100%, 360px); background: #FFFFFF; color: #1A202C; border-radius: 16px; padding: 18px; box-shadow: 0 12px 30px rgba(0,0,0,.24); }
+      .modal-card h3 { margin: 0 0 12px; color: inherit; }
+      .field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 10px; }
+      .field label { color: #334155; font-size: 0.95rem; }
+      .field input { padding: 10px; border-radius: 10px; border: 1px solid #cbd5e1; background: #FFFFFF; color: #1A202C; }
+      .field input::placeholder { color: #64748b; }
+      .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 12px; }
+      .modal-actions button { padding: 10px 12px; border-radius: 10px; border: none; background: #e2e8f0; color: #0F172A; }
+      .modal-actions button:last-child { background: #2563eb; color: #FFFFFF; }
+      body.dark .modal-overlay { background: rgba(2, 6, 23, 0.78); }
+      body.dark .modal-card { background: #1E293B; color: #F8FAFC; border: 1px solid rgba(148, 163, 184, 0.2); box-shadow: 0 14px 36px rgba(2, 6, 23, 0.45); }
+      body.dark .modal-card h3 { color: #F8FAFC; }
+      body.dark .field label { color: #CBD5E1; }
+      body.dark .field input { background: #0F172A; color: #F8FAFC; border-color: #475569; }
+      body.dark .field input::placeholder { color: #94A3B8; }
+      body.dark .modal-actions button { background: #334155; color: #F8FAFC; }
+      body.dark .modal-actions button:last-child { background: #3B82F6; color: #F8FAFC; }
+      #toast { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%) translateY(140%); background: #111827; color: white; padding: 12px 16px; border-radius: 999px; box-shadow: 0 10px 24px rgba(0,0,0,.24); z-index: 1200; transition: transform .25s ease; max-width: 90vw; }
+      #toast.show { transform: translateX(-50%) translateY(0); }
+      #toast.error { background: #dc2626; }
+    </style>
+  </head>
+  <body>
+    <div class="topbar">
+      <button class="back-btn" onclick="goBack()">🔙</button>
+      <script>
+        function goBack() {
+          window.location.href = "Introduce.html";
+        }
+      </script>
+      <h2>Settings</h2>
+    </div>
+
+    <div class="section">
+      <h3>General</h3>
+      <div class="item">
+        <span>🌙 Dark Mode</span>
+        <input type="checkbox" id="darkMode">
+      </div>
+      <div class="item">
+        <span>🔔 Notifications</span>
+        <input type="checkbox" id="notifications">
+      </div>
+      <div class="item">
+        <span>☁ Auto Backup</span>
+        <input type="checkbox" checked>
+      </div>
+      <div class="item">
+        <span>🌍 Language</span>
+        <span>English &gt;</span>
+      </div>
+    </div>
+
+    <div class="section">
+      <h3>Security</h3>
+      <div class="item">
+        <span>🔒 Change Password</span>
+        <button type="button" onclick="changePassword()">Update</button>
+      </div>
+    </div>
+
+    <script>
+      function showToast(message, type = "success") {
+        const toast = document.getElementById("toast");
+        if (!toast) return;
+        toast.textContent = message;
+        toast.className = `toast ${type} show`;
+        clearTimeout(showToast.timeoutId);
+        showToast.timeoutId = setTimeout(() => {
+          toast.className = "toast";
+        }, 2200);
+      }
+
+      function showPasswordModal() {
+        const overlay = document.getElementById("passwordOverlay");
+        const modal = document.getElementById("passwordModal");
+        if (!overlay || !modal) return;
+        overlay.style.display = "flex";
+        modal.style.display = "block";
+        const firstField = document.getElementById("oldPassword");
+        if (firstField) {
+          setTimeout(() => firstField.focus(), 50);
+        }
+      }
+
+      function hidePasswordModal() {
+        const overlay = document.getElementById("passwordOverlay");
+        const modal = document.getElementById("passwordModal");
+        if (!overlay || !modal) return;
+        overlay.style.display = "none";
+        modal.style.display = "none";
+      }
+
+      function clearPasswordFields() {
+        ["oldPassword", "newPassword", "confirmPassword"].forEach((fieldId) => {
+          const field = document.getElementById(fieldId);
+          if (field) field.value = "";
+        });
+      }
+
+      function getStoredUsers() {
+        try {
+          return JSON.parse(localStorage.getItem("users") || "{}") || {};
+        } catch (error) {
+          console.error("Unable to read stored users:", error);
+          return {};
+        }
+      }
+
+      function saveStoredUsers(users) {
+        localStorage.setItem("users", JSON.stringify(users));
+      }
+
+      function savePasswordChanges() {
+        const currentUser = localStorage.getItem("currentUser");
+        const users = getStoredUsers();
+        const oldPassword = document.getElementById("oldPassword").value;
+        const newPassword = document.getElementById("newPassword").value;
+        const confirmPassword = document.getElementById("confirmPassword").value;
+
+        if (!currentUser) {
+          showToast("No user is logged in.", "error");
+          return;
+        }
+
+        if (users[currentUser] !== oldPassword) {
+          showToast("Current password is incorrect.", "error");
+          return;
+        }
+
+        if (!newPassword || newPassword.trim() === "") {
+          showToast("New password cannot be empty.", "error");
+          return;
+        }
+
+        if (newPassword !== confirmPassword) {
+          showToast("Passwords do not match.", "error");
+          return;
+        }
+
+        users[currentUser] = newPassword;
+        saveStoredUsers(users);
+        clearPasswordFields();
+        hidePasswordModal();
+        showToast("Password updated successfully.");
+      }
+
+      function changePassword() {
+        const currentUser = localStorage.getItem("currentUser");
+        if (!currentUser) {
+          showToast("No user is logged in.", "error");
+          return;
+        }
+        showPasswordModal();
+      }
+
+      function getUserSetting(key, fallback) {
+        const currentUser = localStorage.getItem("currentUser");
+        if (!currentUser) return fallback;
+        const userSettings = JSON.parse(localStorage.getItem("userSettings") || "{}");
+        if (userSettings[currentUser] && Object.prototype.hasOwnProperty.call(userSettings[currentUser], key)) {
+          return userSettings[currentUser][key];
+        }
+        const legacyValue = localStorage.getItem(key);
+        if (legacyValue !== null) {
+          setUserSetting(key, legacyValue);
+          return legacyValue;
+        }
+        return fallback;
+      }
+
+      function setUserSetting(key, value) {
+        const currentUser = localStorage.getItem("currentUser");
+        if (!currentUser) return;
+        const userSettings = JSON.parse(localStorage.getItem("userSettings") || "{}");
+        if (!userSettings[currentUser]) {
+          userSettings[currentUser] = {};
+        }
+        userSettings[currentUser][key] = value;
+        localStorage.setItem("userSettings", JSON.stringify(userSettings));
+      }
+
+      const settingInputs = Array.from(document.querySelectorAll("input, select")).filter((field) => field.id);
+      settingInputs.forEach((field, index) => {
+        field.addEventListener("keydown", function (event) {
+          if (event.key === "Enter") {
+            event.preventDefault();
+            const nextField = settingInputs[index + 1];
+            if (nextField) {
+              nextField.focus();
+            }
+          }
+        });
+      });
+
+      const darkMode = document.getElementById("darkMode");
+      function applyTheme(theme) {
+        const isDark = theme === "dark";
+        document.body.classList.toggle("dark", isDark);
+        document.documentElement.classList.toggle("dark", isDark);
+      }
+
+      const savedTheme = getUserSetting("theme", "light");
+      applyTheme(savedTheme);
+      darkMode.checked = savedTheme === "dark";
+      darkMode.addEventListener("change", function () {
+        const theme = this.checked ? "dark" : "light";
+        applyTheme(theme);
+        setUserSetting("theme", theme);
+        showToast(theme === "dark" ? "Dark mode enabled." : "Dark mode disabled.");
+      });
+
+      const notifications = document.getElementById("notifications");
+      const savedNotifications = getUserSetting("notifications", "on");
+      notifications.checked = savedNotifications !== "off";
+      notifications.addEventListener("change", function () {
+        const value = this.checked ? "on" : "off";
+        setUserSetting("notifications", value);
+        showToast(this.checked ? "Notifications enabled." : "Notifications disabled.");
+      });
+
+      if (getUserSetting("theme", "light") === "dark") {
+        applyTheme("dark");
+      }
+
+      document.addEventListener("DOMContentLoaded", function () {
+        const savePasswordButton = document.getElementById("savePassword");
+        const passwordFields = ["oldPassword", "newPassword", "confirmPassword"].map((fieldId) => document.getElementById(fieldId)).filter(Boolean);
+
+        if (savePasswordButton) {
+          savePasswordButton.addEventListener("click", savePasswordChanges);
+        }
+
+        passwordFields.forEach((field, index) => {
+          field.addEventListener("keydown", function (event) {
+            if (event.key === "Enter") {
+              event.preventDefault();
+              const nextField = passwordFields[index + 1];
+              if (nextField) {
+                nextField.focus();
+              } else if (savePasswordButton) {
+                savePasswordButton.click();
+              }
+            }
+          });
+        });
+
+        document.addEventListener("keydown", function (event) {
+          const overlay = document.getElementById("passwordOverlay");
+          const modal = document.getElementById("passwordModal");
+          if (event.key === "Escape" && overlay && modal && overlay.style.display === "flex") {
+            event.preventDefault();
+            hidePasswordModal();
+          }
+        });
+      });
+    </script>
+
+    <div id="passwordOverlay" class="modal-overlay"></div>
+    <div id="passwordModal" class="modal-card" style="display:none; position:fixed; left:50%; top:50%; transform:translate(-50%, -50%); z-index:1200;">
+      <h3>Change Password</h3>
+      <div class="field">
+        <label for="oldPassword">Current Password</label>
+        <input id="oldPassword" type="password" placeholder="Enter current password">
+      </div>
+      <div class="field">
+        <label for="newPassword">New Password</label>
+        <input id="newPassword" type="password" placeholder="Enter new password">
+      </div>
+      <div class="field">
+        <label for="confirmPassword">Confirm New Password</label>
+        <input id="confirmPassword" type="password" placeholder="Confirm new password">
+      </div>
+      <div class="modal-actions">
+        <button type="button" onclick="hidePasswordModal()">Cancel</button>
+        <button id="savePassword" type="button">Save</button>
+      </div>
+    </div>
+    <div id="toast"></div>
+  </body>
+</html>

@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <link rel="stylesheet" href="Arts.css">
+    <link rel="manifest" href="manifest.json">
+    <title>Students Marks - Arts</title>
+    <!-- Vector PDF & AutoTable Libraries -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.28/jspdf.plugin.autotable.min.js"></script>
+    <style>
+      body { 
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; 
+        padding: 0 14px 90px; 
+        max-width: 720px; 
+        margin: 0 auto; 
+        transition: background-color 0.3s, color 0.3s; 
+      }
+
+      /* Sticky Top Navigation Bar */
+      .head { 
+        position: sticky;
+        top: 0;
+        z-index: 1000;
+        background: #ffffff;
+        display: flex; 
+        justify-content: space-between; 
+        align-items: center; 
+        padding: 12px 0;
+        margin-bottom: 12px;
+        border-bottom: 1px solid #e2e8f0;
+        transition: background-color 0.3s, border-color 0.3s;
+      }
+
+      .back-btn, .calculate-btn, .clear-btn, .export-btn, #menu button, .btn-row button, .btn-row select { 
+        min-height: 44px; 
+        border-radius: 10px; 
+        border: none; 
+        padding: 10px 12px; 
+        font-size: 14px; 
+        cursor: pointer; 
+      }
+
+      .input-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
+      .first { margin-bottom: 10px; }
+      input, select { width: 100%; padding: 12px; border-radius: 10px; border: 1px solid #cbd5e1; font-size: 15px; box-sizing: border-box; }
+      .btn-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 10px; }
+      .calculate-btn { background: #2563eb; color: white; flex: 1 1 140px; }
+      .clear-btn { background: #e2e8f0; color: #1e293b; }
+      .export-btn { background: #10b981; color: white; }
+
+      /* Fixed History Menu Anchored Below Header */
+      #menu { 
+        display: none; 
+        position: fixed;
+        top: 60px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: calc(100% - 28px);
+        max-width: 692px;
+        z-index: 999;
+        margin: 0; 
+        padding: 14px; 
+        background: white; 
+        border-radius: 12px; 
+        box-shadow: 0 10px 25px rgba(0,0,0,.2); 
+        box-sizing: border-box;
+      }
+
+      .history-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+      .history-search { margin-bottom: 12px; }
+      .history-search input { width: 100%; padding: 8px 12px; border-radius: 8px; font-size: 14px; }
+      #menuList { list-style: none; padding: 0; margin: 0; max-height: 250px; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+
+      .star-pin {
+        cursor: pointer;
+        font-size: 16px;
+        user-select: none;
+        padding-right: 6px;
+      }
+
+      #toast { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%) translateY(140%); background: #111827; color: white; padding: 12px 16px; border-radius: 999px; box-shadow: 0 10px 24px rgba(0,0,0,.24); z-index: 10000; transition: transform .25s ease; max-width: 90vw; }
+      #toast.show { transform: translateX(-50%) translateY(0); }
+      #toast.error { background: #dc2626; }
+      .modal-overlay { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.45); display: none; z-index: 1100; padding: 16px; }
+      .modal-card { margin: auto; width: min(100%, 360px); background: white; border-radius: 16px; padding: 18px; box-shadow: 0 12px 30px rgba(0,0,0,.24); }
+      .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
+      .modal-actions button { padding: 10px 12px; border-radius: 10px; border: none; }
+      .modal-actions .danger { background: #dc2626; color: white; }
+      
+      /* Dark Mode styling */
+      body.dark { background-color: #0f172a; color: #f8fafc; }
+      body.dark .head { background-color: #0f172a; border-bottom-color: #1e293b; color: #ffffff; }
+      body.dark .head h2 { color: #ffffff; }
+      body.dark .head .eyebrow { color: #94a3b8 !important; }
+      body.dark .head .time-pill { color: #e2e8f0; }
+      body.dark input, body.dark select { background-color: #1e293b; color: #f8fafc; border-color: #334155; }
+      body.dark input::placeholder { color: #94a3b8; }
+      body.dark #menu { background-color: #1e293b; color: #f8fafc; box-shadow: 0 10px 25px rgba(0,0,0,.6); }
+      body.dark .modal-card { background-color: #1e293b; color: #f8fafc; }
+      body.dark .clear-btn { background: #334155; color: #f8fafc; }
+      body.dark #menuList li { border-bottom-color: #334155 !important; }
+
+      @media (max-width: 560px) { .input-row { grid-template-columns: 1fr; } body { padding: 0 12px 88px; } }
+    </style>
+  </head>
+  <body>
+    <div class="page-shell">
+      <div class="head">
+        <button class="back-btn" type="button" onclick="goBack()">←</button>
+        <div class="header-text">
+          <p class="eyebrow" style="margin: 0; font-size: 12px; color: #64748b;">Humanities marks tracker</p>
+          <h2 style="margin: 2px 0 0 0;">ARTS</h2>
+        </div>
+        <div class="header-actions" style="display: flex; gap: 8px; align-items: center;">
+          <div class="time-pill" id="currentTime">--:--</div>
+          <button class="menu-btn" type="button" id="menuBtn" onclick="toggleMenu(event)" aria-label="Open history menu">🕘</button>
+        </div>
+      </div>
+
+      <!-- History Menu Container (Fixed Position) -->
+      <div id="menu" class="history-menu">
+        <div class="history-header">
+          <h3 style="margin: 0;">History of students</h3>
+          <button type="button" onclick="clearAllData()" style="background: #ef4444; color: white; padding: 6px 10px; font-size: 12px;">🗑 Clear All</button>
+        </div>
+        <div class="history-search">
+          <input type="text" id="historySearchInput" placeholder="🔍 Search student by name..." oninput="filterHistoryList()">
+        </div>
+        <ul id="menuList"></ul>
+      </div>
+
+      <div class="form-card">
+        <div class="first">
+          <input type="text" id="studentName" placeholder="Enter student name">
+        </div>
+
+        <div class="input-row">
+          <input type="number" inputmode="decimal" id="civ" placeholder="Civics marks">
+          <input type="number" inputmode="decimal" id="his" placeholder="History marks">
+        </div>
+        <div class="input-row">
+          <input type="number" inputmode="decimal" id="geo" placeholder="Geography marks">
+          <input type="number" inputmode="decimal" id="kis" placeholder="Kiswahili marks">
+        </div>
+        <div class="input-row">
+          <input type="number" inputmode="decimal" id="eng" placeholder="English marks">
+          <input type="number" inputmode="decimal" id="lit" placeholder="Literature marks">
+        </div>
+        <div class="first">
+          <input type="number" inputmode="decimal" id="bam" placeholder="Basic Applied Math (BAM) marks">
+        </div>
+        <div class="btn-row">
+          <button class="calculate-btn" onclick="calculate()">Calculate</button>
+          <button class="clear-btn" onclick="clearForm()">C</button>
+          <select id="exportFormat">
+            <option value="pdf">PDF</option>
+            <option value="csv">CSV</option>
+            <option value="json">JSON</option>
+            <option value="text">Plain Text</option>
+          </select>
+          <button class="export-btn" onclick="exportDataToPDF()">Export</button>
+        </div>
+      </div>
+
+      <p id="result" style="margin-top: 16px; font-size: 15px; line-height: 1.6;"></p>
+    </div>
+
+    <script>
+      let currentEditingId = null;
+      let cachedData = null;
+
+      function goBack() {
+        window.location.href = "Introduce.html";
+      }
+
+      function updateClock() {
+        const clockElement = document.getElementById("currentTime");
+        if (clockElement) {
+          const now = new Date();
+          clockElement.textContent = now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+        }
+      }
+      updateClock();
+      setInterval(updateClock, 1000);
+
+      function showToast(message, type = "success") {
+        const toast = document.getElementById("toast");
+        if (!toast) return;
+        toast.textContent = message;
+        toast.className = `toast ${type} show`;
+        clearTimeout(showToast.timeoutId);
+        showToast.timeoutId = setTimeout(() => { toast.className = "toast"; }, 2200);
+      }
+
+      function showConfirmDialog({ title, message, confirmText = "Confirm", onConfirm }) {
+        const overlay = document.getElementById("dialogOverlay");
+        const dialog = document.getElementById("confirmDialog");
+        if (!overlay || !dialog) return;
+        document.getElementById("dialogTitle").textContent = title;
+        document.getElementById("dialogMessage").textContent = message;
+        document.getElementById("dialogConfirm").textContent = confirmText;
+        overlay.style.display = "flex";
+        dialog.style.display = "block";
+        document.getElementById("dialogConfirm").onclick = function () {
+          overlay.style.display = "none";
+          dialog.style.display = "none";
+          if (typeof onConfirm === "function") onConfirm();
+        };
+        document.getElementById("dialogCancel").onclick = function () {
+          overlay.style.display = "none";
+          dialog.style.display = "none";
+        };
+      }
+
+      function getUserSetting(key, fallback) {
+        const currentUser = localStorage.getItem("currentUser");
+        if (!currentUser) return fallback;
+        const userSettings = JSON.parse(localStorage.getItem("userSettings") || "{}");
+        return userSettings[currentUser] && userSettings[currentUser][key] !== undefined ? userSettings[currentUser][key] : fallback;
+      }
+
+      function getStorageKey() {
+        const currentUser = localStorage.getItem("currentUser");
+        return currentUser ? "artsstudents_" + currentUser : "artsstudents";
+      }
+
+      function readStoredStudentData(forceRefresh = false) {
+        if (cachedData && !forceRefresh) return cachedData;
+        const storageKey = getStorageKey();
+        const rawData = localStorage.getItem(storageKey);
+        if (!rawData) { cachedData = []; return cachedData; }
+        try {
+          cachedData = JSON.parse(rawData).map((student, index) => ({
+            ...student,
+            id: String(student.id || `${Date.now()}-${index + 1}`),
+            createdAt: student.createdAt || new Date().toISOString(),
+            updatedAt: student.updatedAt || student.createdAt || new Date().toISOString(),
+            pinned: Boolean(student.pinned || student.isFavorite)
+          }));
+          return cachedData;
+        } catch (error) {
+          console.error("Data parse error:", error);
+          cachedData = [];
+          return cachedData;
+        }
+      }
+
+      function saveStoredStudentData(data) {
+        cachedData = data;
+        localStorage.setItem(getStorageKey(), JSON.stringify(data));
+      }
+
+      function setupEnterKeyNavigation() {
+        const inputIds = ["studentName", "civ", "his", "geo", "kis", "eng", "lit", "bam"];
+        const inputs = inputIds.map(id => document.getElementById(id)).filter(Boolean);
+
+        inputs.forEach((input, index) => {
+          input.addEventListener("keydown", function (event) {
+            if (event.key === "Enter") {
+              event.preventDefault();
+              if (index < inputs.length - 1) {
+                inputs[index + 1].focus();
+              } else {
+                calculate();
+              }
+            }
+          });
+        });
+      }
+
+      function getFormValues() {
+        return [
+          Number(document.getElementById("civ").value),
+          Number(document.getElementById("his").value),
+          Number(document.getElementById("geo").value),
+          Number(document.getElementById("kis").value),
+          Number(document.getElementById("eng").value),
+          Number(document.getElementById("lit").value),
+          Number(document.getElementById("bam").value),
+        ];
+      }
+
+      function getPoint(mark) {
+        if (mark >= 75) return 1;
+        if (mark >= 65) return 2;
+        if (mark >= 45) return 3;
+        if (mark >= 35) return 4;
+        return 5;
+      }
+
+      function getCalculatedSummary(studentName, marks) {
+        const sortedMarks = [...marks].sort((a, b) => b - a);
+        const best7 = sortedMarks.slice(0, 7);
+        let totalPoints = 0;
+        for (let i = 0; i < best7.length; i++) totalPoints += getPoint(best7[i]);
+        let division = "";
+        if (totalPoints <= 17) division = "Division I";
+        else if (totalPoints <= 22) division = "Division II";
+        else if (totalPoints <= 25) division = "Division III";
+        else if (totalPoints <= 33) division = "Division IV";
+        else division = "Division 0 (Fail)";
+        return { studentName, best7, totalPoints, division };
+      }
+
+      function setFormMode(isEditing) {
+        const btn = document.querySelector(".calculate-btn");
+        if (btn) btn.textContent = isEditing ? "Update" : "Calculate";
+      }
+
+      function resetFormState() {
+        ["studentName", "civ", "his", "geo", "kis", "eng", "lit", "bam"].forEach(id => {
+          document.getElementById(id).value = "";
+        });
+        document.getElementById("result").innerHTML = "";
+        currentEditingId = null;
+        setFormMode(false);
+      }
+
+      function formatTimestamp(value) {
+        if (!value) return "-";
+        return new Date(value).toLocaleString([], {
+          month: "short", day: "numeric", hour: "2-digit", minute: "2-digit"
+        });
+      }
+
+      function downloadFile(filename, content, mimeType) {
+        const blob = new Blob([content], { type: mimeType });
+        const link = document.createElement("a");
+        link.href = URL.createObjectURL(blob);
+        link.download = filename;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+      }
+
+      function exportDataToPDF() {
+        const currentUser = localStorage.getItem("currentUser") || "Guest";
+        const data = readStoredStudentData();
+        if (!data.length) {
+          showToast("No history data available to export.", "error");
+          return;
+        }
+
+        const format = document.getElementById("exportFormat")?.value || "pdf";
+        const safeUser = currentUser.replace(/[^a-z0-9._-]+/gi, "_");
+
+        if (format === "pdf") {
+          try {
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF();
+            doc.setFontSize(16);
+            doc.text("Arts Student History", 14, 15);
+            doc.setFontSize(10);
+            doc.text(`User: ${currentUser} | Date: ${new Date().toLocaleDateString()}`, 14, 22);
+
+            const tableRows = data.map((item, idx) => [
+              idx + 1,
+              item.name || "Unnamed",
+              Array.isArray(item.marks) ? item.marks.join(", ") : "-",
+              Array.isArray(item.best7) ? item.best7.join(", ") : "-",
+              item.points ?? "-",
+              item.division || "-"
+            ]);
+
+            doc.autoTable({
+              startY: 26,
+              head: [["#", "Name", "Marks", "Best 7", "Points", "Division"]],
+              body: tableRows,
+              theme: "striped",
+              styles: { fontSize: 8 }
+            });
+
+            doc.save(`Arts_History_${safeUser}.pdf`);
+            showToast("PDF exported successfully.");
+          } catch (err) {
+            console.error("PDF generation failed:", err);
+            showToast("Failed to generate PDF.", "error");
+          }
+        } else if (format === "csv") {
+          const rows = [["Name", "Best 7", "Points", "Division"]];
+          data.forEach(s => rows.push([`"${s.name || ""}"`, `"${(s.best7 || []).join(" | ")}"`, s.points, `"${s.division}"`]));
+          downloadFile(`Arts_History_${safeUser}.csv`, rows.map(e => e.join(",")).join("\n"), "text/csv");
+          showToast("Exported as CSV.");
+        } else if (format === "json") {
+          downloadFile(`Arts_History_${safeUser}.json`, JSON.stringify(data, null, 2), "application/json");
+          showToast("Exported as JSON.");
+        } else if (format === "text") {
+          const lines = data.map((s, i) => `${i + 1}. ${s.name} | Points: ${s.points} | Division: ${s.division}`);
+          downloadFile(`Arts_History_${safeUser}.txt`, lines.join("\n"), "text/plain");
+          showToast("Exported as Text.");
+        }
+      }
+
+      function calculate() {
+        const studentName = document.getElementById("studentName").value.trim();
+        const marks = getFormValues();
+
+        if (marks.some(m => isNaN(m) || m < 0 || m > 100)) {
+          document.getElementById("result").innerHTML = "<span style='color:red;'>Invalid marks entered!</span>";
+          return;
+        }
+
+        const summary = getCalculatedSummary(studentName, marks);
+        document.getElementById("result").innerHTML = `<b>Student:</b> ${summary.studentName}<br><b>Best 7 Marks:</b> ${summary.best7.join(", ")}<br><b>Total Points:</b> ${summary.totalPoints}<br><b>Division:</b> ${summary.division}`;
+
+        const data = readStoredStudentData();
+
+        if (currentEditingId) {
+          const index = data.findIndex(rec => String(rec.id) === String(currentEditingId));
+          if (index !== -1) {
+            data[index] = {
+              ...data[index],
+              name: studentName,
+              marks,
+              best7: summary.best7,
+              points: summary.totalPoints,
+              division: summary.division,
+              updatedAt: new Date().toISOString()
+            };
+            saveStoredStudentData(data);
+            resetFormState();
+            loadMenuStudents();
+            showToast("Record updated successfully.");
+            return;
+          }
+        }
+// Check if nothing has changed from the last saved record
+const lastRecord = data[data.length - 1];
+
+if (
+    lastRecord &&
+    lastRecord.name === studentName &&
+    JSON.stringify(lastRecord.marks) === JSON.stringify(marks)
+) {
+    showToast("No changes detected.");
+    return;
+}
+        const newRecord = {
+          id: `${Date.now()}-${Math.random().toString(16).slice(2, 6)}`,
+          name: studentName,
+          marks,
+          best7: summary.best7,
+          points: summary.totalPoints,
+          division: summary.division,
+          pinned: false,
+          createdAt: new Date().toISOString(),
+          updatedAt: new Date().toISOString()
+        };
+
+        data.push(newRecord);
+        saveStoredStudentData(data);
+        loadMenuStudents();
+        showToast("Record saved.");
+      }
+
+      function loadMenuStudents(filterQuery = "") {
+        const data = readStoredStudentData();
+        const list = document.getElementById("menuList");
+        list.innerHTML = "";
+
+        let filtered = data.sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0));
+        if (filterQuery) {
+          filtered = filtered.filter(s => (s.name || "").toLowerCase().includes(filterQuery));
+        }
+
+        if (!filtered.length) {
+          list.innerHTML = `<li style="padding: 10px; font-size: 13px; color: #64748b; text-align: center;">No student records found.</li>`;
+          return;
+        }
+
+        const fragment = document.createDocumentFragment();
+        filtered.forEach(item => {
+          const li = document.createElement("li");
+          li.style.cssText = "display:flex; justify-content:space-between; align-items:center; padding:8px 0; border-bottom:1px solid #e2e8f0;";
+
+          const dateLabel = item.updatedAt && item.updatedAt !== item.createdAt
+            ? `Updated: ${formatTimestamp(item.updatedAt)}`
+            : `Created: ${formatTimestamp(item.createdAt)}`;
+
+          const info = document.createElement("div");
+          info.innerHTML = `
+            <div style="display:flex; align-items:center;">
+              <span class="star-pin" onclick="event.stopPropagation(); togglePin('${item.id}')">${item.pinned ? "⭐" : "☆"}</span>
+              <strong style="cursor:pointer;" onclick="selectStudent('${item.id}')">${item.name || "Unnamed"}</strong>
+            </div>
+            <div style="font-size:12px; color:#64748b; padding-left:22px;">Points: ${item.points} | ${item.division} • ${dateLabel}</div>
+          `;
+
+          const btns = document.createElement("div");
+          btns.style.cssText = "display:flex; gap:6px;";
+
+          const editBtn = document.createElement("button");
+          editBtn.textContent = "✏";
+          editBtn.onclick = (e) => { e.stopPropagation(); editStudent(item.id); };
+
+          const delBtn = document.createElement("button");
+          delBtn.textContent = "🗑";
+          delBtn.onclick = (e) => { e.stopPropagation(); deleteStudent(item.id); };
+
+          btns.appendChild(editBtn);
+          btns.appendChild(delBtn);
+          li.appendChild(info);
+          li.appendChild(btns);
+          fragment.appendChild(li);
+        });
+
+        list.appendChild(fragment);
+      }
+
+      function selectStudent(id) {
+        const item = readStoredStudentData().find(s => String(s.id) === String(id));
+        if (item) {
+          document.getElementById("result").innerHTML = `<b>Student:</b> ${item.name}<br><b>Best 7:</b> ${item.best7.join(", ")}<br><b>Points:</b> ${item.points}<br><b>Division:</b> ${item.division}`;
+          closeMenu();
+        }
+      }
+
+      function editStudent(id) {
+        const item = readStoredStudentData().find(s => String(s.id) === String(id));
+        if (!item) return;
+        document.getElementById("studentName").value = item.name || "";
+        ["civ", "his", "geo", "kis", "eng", "lit", "bam"].forEach((field, idx) => {
+          document.getElementById(field).value = item.marks[idx] ?? "";
+        });
+        currentEditingId = item.id;
+        setFormMode(true);
+        closeMenu();
+      }
+
+      function deleteStudent(id) {
+        showConfirmDialog({
+          title: "Delete Student",
+          message: "Delete this record?",
+          confirmText: "Delete",
+          onConfirm: () => {
+            const data = readStoredStudentData().filter(s => String(s.id) !== String(id));
+            saveStoredStudentData(data);
+            loadMenuStudents();
+            showToast("Record deleted.");
+          }
+        });
+      }
+
+      function togglePin(id) {
+        const data = readStoredStudentData();
+        const item = data.find(s => String(s.id) === String(id));
+        if (item) {
+          item.pinned = !item.pinned;
+          item.isFavorite = item.pinned;
+          saveStoredStudentData(data);
+          loadMenuStudents(document.getElementById("historySearchInput").value.toLowerCase());
+          showToast(item.pinned ? "Pinned to top!" : "Unpinned.");
+        }
+      }
+
+      function filterHistoryList() {
+        loadMenuStudents(document.getElementById("historySearchInput").value.toLowerCase());
+      }
+
+      function toggleMenu(event) {
+        if (event) event.stopPropagation();
+        const m = document.getElementById("menu");
+        const isOpen = m.style.display === "block";
+        if (isOpen) {
+          closeMenu();
+        } else {
+          m.style.display = "block";
+          loadMenuStudents();
+        }
+      }
+
+      function closeMenu() {
+        document.getElementById("menu").style.display = "none";
+      }
+
+      /* Global click outside listener */
+      window.addEventListener("click", function(event) {
+        const menu = document.getElementById("menu");
+        const menuBtn = document.getElementById("menuBtn");
+        if (menu && menu.style.display === "block") {
+          if (!menu.contains(event.target) && !menuBtn.contains(event.target)) {
+            closeMenu();
+          }
+        }
+      });
+
+      function clearForm() {
+        showConfirmDialog({
+          title: "Clear Form",
+          message: "Clear input fields?",
+          onConfirm: resetFormState
+        });
+      }
+
+      function clearAllData() {
+        showConfirmDialog({
+          title: "Clear All History",
+          message: "Delete all stored student records?",
+          onConfirm: () => {
+            saveStoredStudentData([]);
+            loadMenuStudents();
+            resetFormState();
+            showToast("All data cleared.");
+          }
+        });
+      }
+
+      window.onload = function () {
+        const isDarkTheme = getUserSetting("theme", "light") === "dark";
+        document.body.classList.toggle("dark", isDarkTheme);
+        loadMenuStudents();
+        setupEnterKeyNavigation();
+      };
+    </script>
+
+    <div id="dialogOverlay" class="modal-overlay"></div>
+    <div id="confirmDialog" class="modal-card" style="display:none; position:fixed; left:50%; top:50%; transform:translate(-50%, -50%); z-index:1200;">
+      <h3 id="dialogTitle" style="margin-top:0;">Confirm</h3>
+      <p id="dialogMessage">Are you sure?</p>
+      <div class="modal-actions">
+        <button id="dialogCancel" type="button">Cancel</button>
+        <button id="dialogConfirm" class="danger" type="button">Confirm</button>
+      </div>
+    </div>
+    <div id="toast"></div>
+  </body>
+</html>

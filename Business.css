@@ -1,0 +1,239 @@
+* {
+  box-sizing: border-box;
+}
+
+/* Rich, vibrant orange gradient for Business page background */
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: Arial, sans-serif;
+  background: linear-gradient(135deg, #ffedd5 0%, #fed7aa 50%, #fdba74 100%) !important;
+  color: #0f172a;
+  padding: 0 16px 100px;
+}
+
+.page-shell {
+  max-width: 760px;
+  margin: calc(20px + env(safe-area-inset-top)) auto 0;
+}
+
+/* --- ORANGE TOP HEADER (LOCKED IN LIGHT & DARK MODE) --- */
+.head,
+body.dark .head {
+  position: fixed;
+  top: env(safe-area-inset-top);
+  left: 16px;
+  right: 16px;
+  z-index: 1000;
+
+  background: #ea580c !important;
+  border-radius: 20px;
+  padding: 14px 18px;
+  display: flex !important;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  box-shadow: 0 10px 22px rgba(234, 88, 12, 0.35);
+}
+
+.header-text {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  flex: 1;
+}
+
+
+.eyebrow {
+  color: #ffedd5 !important;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  margin: 0 0 2px;
+}
+
+.head h2 {
+  color: #ffffff !important;
+  font-size: 22px;
+  font-weight: 800;
+  margin: 0;
+  letter-spacing: 0.5px;
+}
+
+/* Header Buttons & Clock Badge */
+.back-btn,
+.menu-btn {
+  background: rgba(255, 255, 255, 0.25) !important;
+  color: #ffffff !important;
+  border: none !important;
+  border-radius: 12px;
+  padding: 8px 12px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.right-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.time-pill {
+  background: rgba(255, 255, 255, 0.25) !important;
+  color: #ffffff !important;
+  border-radius: 20px;
+  padding: 6px 14px;
+  font-size: 13px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* --- FORM & INPUT CARDS (LIGHT MODE) --- */
+.form-card {
+  background: #ffffff;
+  border-radius: 20px;
+  padding: 18px;
+  box-shadow: 0 10px 25px rgba(234, 88, 12, 0.12);
+}
+
+.first {
+  background: #fff7ed;
+  border: 1px solid #fed7aa;
+  border-radius: 16px;
+  padding: 12px;
+  margin-bottom: 14px;
+}
+
+input,
+select {
+  width: 100%;
+  border: 1px solid #cbd5e1;
+  border-radius: 14px;
+  padding: 12px 14px;
+  font-size: 15px;
+  background: #ffffff;
+  color: #0f172a;
+}
+
+input:focus,
+select:focus {
+  outline: none;
+  border-color: #ea580c;
+  box-shadow: 0 0 0 3px rgba(234, 88, 12, 0.2);
+}
+
+.input-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+/* --- BUTTONS --- */
+.btn-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin-top: 10px;
+}
+
+/* CALCULATE BUTTON (LOCKED ORANGE IN LIGHT & DARK MODE) */
+.calculate-btn,
+body.dark .calculate-btn {
+  flex: 1 1 140px;
+  width: 100%;
+  min-height: 46px;
+  padding: 0 16px;
+  border-radius: 999px;
+  font-weight: 700;
+  cursor: pointer;
+  background: #ea580c !important; /* Always orange */
+  color: #ffffff !important;
+  box-shadow: 0 8px 16px rgba(234, 88, 12, 0.25);
+  border: none !important;
+}
+
+.clear-btn {
+  flex: 0 1 84px;
+  background: #fef2f2;
+  color: #dc2626;
+  border: 1px solid #fecaca;
+  border-radius: 999px;
+  min-height: 46px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.export-btn {
+  background: #f8fafc;
+  color: #334155;
+  border: 1px solid #cbd5e1;
+  border-radius: 999px;
+  min-height: 46px;
+  padding: 0 16px;
+  font-weight: 700;
+  cursor: pointer;
+}
+button:active {
+  transform: scale(0.98);
+  transition: transform 0.1s ease;
+}
+#result {
+  padding: 16px;
+  margin-top: 16px;
+  background: #ffffff;
+  border-left: 5px solid #ea580c;
+  border-radius: 16px;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.05);
+}
+
+/* --- DARK MODE (PAGE & FORM CARDS ONLY) --- */
+body.dark {
+  background: linear-gradient(135deg, #0f172a 0%, #020617 100%) !important;
+  color: #f8fafc !important;
+}
+
+body.dark .form-card {
+  background: #1e293b !important;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3) !important;
+}
+
+body.dark .first {
+  background: #0f172a !important;
+  border-color: #334155 !important;
+}
+
+body.dark input,
+body.dark select {
+  background: #0f172a !important;
+  color: #ffffff !important;
+  border-color: #334155 !important;
+}
+
+body.dark input::placeholder {
+  color: #94a3b8 !important;
+}
+
+body.dark #result,
+body.dark #menu {
+  background: #1e293b !important;
+  color: #ffffff !important;
+  border-color: #334155 !important;
+}
+
+body.dark .clear-btn {
+  background: #451a1a !important;
+  color: #fca5a5 !important;
+  border-color: #7f1d1d !important;
+}
+
+/* --- MOBILE RESPONSIVE --- */
+@media (max-width: 560px) {
+  .input-row {
+    grid-template-columns: 1fr;
+  }
+}

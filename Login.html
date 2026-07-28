@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Login</title>
+
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <link rel="stylesheet" href="Login.css">
+  <style>
+    .form-message {
+      min-height: 1.2rem;
+      margin-top: 0.75rem;
+      font-size: 0.95rem;
+      text-align: center;
+    }
+    .form-message.error { color: #d32f2f; }
+    .form-message.success { color: #15803d; }
+    .form-message.info { color: #475569; }
+  </style>
+</head>
+
+<body>
+  <div class="login-container">
+    <div class="login-box">
+      <div class="logo">
+        <i class="fa-solid fa-graduation-cap"></i>
+        <h1>Student Marks</h1>
+        <p>Management System</p>
+      </div>
+
+      <div class="welcome">
+        <h2>Welcome Back!</h2>
+        <p>Please login to continue</p>
+      </div>
+
+      <form id="loginForm" novalidate>
+        <input
+          type="text"
+          id="username"
+          name="username"
+          placeholder="Username"
+          autocomplete="username"
+          autocapitalize="none"
+          autocorrect="off"
+          spellcheck="false"
+          inputmode="text"
+          required
+        >
+
+        <div class="password-box">
+          <input
+            type="password"
+            id="password"
+            name="password"
+            placeholder="Password"
+            autocomplete="current-password"
+            required
+          >
+          <i class="fa-solid fa-eye" id="togglePassword" aria-label="Show password"></i>
+        </div>
+
+        <div class="options">
+          <label>
+            <input type="checkbox" id="rememberMe">
+            Remember Me
+          </label>
+
+          <a href="#">Forgot Password?</a>
+        </div>
+
+        <p id="formMessage" class="form-message" aria-live="polite"></p>
+        <button type="submit" id="loginButton">Login</button>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    function hashPassword(password) {
+      return password;
+    }
+
+    function applyTheme(theme) {
+      document.body.classList.toggle("dark", false);
+      document.documentElement.classList.toggle("dark", false);
+    }
+
+    applyTheme("light");
+
+    const loginForm = document.getElementById("loginForm");
+    const usernameInput = document.getElementById("username");
+    const passwordInput = document.getElementById("password");
+    const rememberMeInput = document.getElementById("rememberMe");
+    const messageBox = document.getElementById("formMessage");
+    const passwordToggle = document.getElementById("togglePassword");
+    const redirectTarget = "introduce.html";
+
+    function showMessage(text, type) {
+      messageBox.textContent = text;
+      messageBox.className = `form-message ${type}`;
+    }
+
+    function readUsers() {
+      try {
+        return JSON.parse(localStorage.getItem("users") || "{}") || {};
+      } catch (error) {
+        console.error("Unable to read stored users:", error);
+        return {};
+      }
+    }
+
+    function saveUsers(users) {
+      localStorage.setItem("users", JSON.stringify(users));
+    }
+
+    function persistSession(username, rememberUser) {
+      localStorage.setItem("currentUser", username);
+      localStorage.setItem("isLoggedIn", "true");
+
+      if (rememberUser) {
+        localStorage.setItem("rememberMe", "true");
+        localStorage.setItem("rememberedUser", username);
+      } else {
+        localStorage.removeItem("rememberMe");
+        localStorage.removeItem("rememberedUser");
+      }
+    }
+
+    function redirectToMainPage() {
+      window.location.replace(redirectTarget);
+    }
+
+    const rememberedUser = localStorage.getItem("rememberedUser");
+    if (rememberedUser) {
+      usernameInput.value = rememberedUser;
+      rememberMeInput.checked = localStorage.getItem("rememberMe") === "true";
+    }
+
+    if (localStorage.getItem("isLoggedIn") === "true" && localStorage.getItem("currentUser")) {
+      redirectToMainPage();
+    }
+
+    loginForm.addEventListener("submit", async function (event) {
+      event.preventDefault();
+
+      const username = usernameInput.value.trim();
+      const password = passwordInput.value;
+
+      if (!username || !password) {
+        showMessage("Please enter both username and password.", "error");
+        return;
+      }
+
+      showMessage("Signing in...", "info");
+
+      const users = readUsers();
+      const hashedPassword = await hashPassword(password);
+
+      if (users[username]) {
+        if (users[username] !== hashedPassword) {
+          showMessage("The password you entered is incorrect.", "error");
+          return;
+        }
+      } else {
+        users[username] = hashedPassword;
+        saveUsers(users);
+      }
+
+      persistSession(username, rememberMeInput.checked);
+      showMessage("Login successful. Redirecting...", "success");
+      window.setTimeout(redirectToMainPage, 220);
+    });
+
+    usernameInput.addEventListener("keydown", function (event) {
+      if (event.key === "Enter") {
+        event.preventDefault();
+        passwordInput.focus();
+      }
+    });
+
+    passwordInput.addEventListener("keydown", function (event) {
+      if (event.key === "Enter") {
+        event.preventDefault();
+        loginForm.requestSubmit();
+      }
+    });
+
+    passwordToggle.addEventListener("click", function () {
+      if (passwordInput.type === "password") {
+        passwordInput.type = "text";
+        passwordToggle.classList.remove("fa-eye");
+        passwordToggle.classList.add("fa-eye-slash");
+      } else {
+        passwordInput.type = "password";
+        passwordToggle.classList.remove("fa-eye-slash");
+        passwordToggle.classList.add("fa-eye");
+      }
+    });
+  </script>
+</body>
+</html>

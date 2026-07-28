@@ -1,0 +1,964 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <link rel="stylesheet" href="2.css">
+    <link rel="manifest" href="manifest.json">
+    <title>Students Marks - Science</title>
+    
+    <!-- Vector PDF & AutoTable Libraries -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.28/jspdf.plugin.autotable.min.js"></script>
+
+    <style>
+      :root {
+        --bg-color: #f5f8ff;
+        --card-bg: #ffffff;
+        --text-color: #1e293b;
+        --subtext-color: #64748b;
+        --border-color: #cbd5e1;
+        --input-bg: #ffffff;
+        --menu-bg: #ffffff;
+      }
+
+      body.dark {
+        --bg-color: #0f172a;
+        --card-bg: #1e293b;
+        --text-color: #f8fafc;
+        --subtext-color: #94a3b8;
+        --border-color: #334155;
+        --input-bg: #0f172a;
+        --menu-bg: #1e293b;
+      }
+
+      body {
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        padding: 0 14px 80px;
+        max-width: 720px;
+        margin: 0 auto;
+        background: var(--bg-color);
+        color: var(--text-color);
+        transition: background 0.2s ease, color 0.2s ease;
+        -webkit-tap-highlight-color: transparent;
+      }
+
+      /* Sticky Top Header */
+      .head {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 12px 16px;
+        margin: 0 -14px 16px;
+        background: #2563eb;
+        color: white;
+        position: sticky;
+        top: 0;
+        z-index: 1000;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+      }
+
+      .eyebrow {
+        margin: 0;
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.5px;
+        text-transform: uppercase;
+        color: rgba(255, 255, 255, 0.8) !important;
+      }
+
+      .header-text h2 {
+        margin: 0;
+        font-size: 20px;
+        color: #ffffff !important;
+      }
+
+      .time-pill {
+        font-size: 13px;
+        font-weight: 600;
+        color: #ffffff !important;
+        background: rgba(255, 255, 255, 0.2);
+        padding: 4px 10px;
+        border-radius: 20px;
+      }
+
+      .back-btn, .menu-btn {
+        background: rgba(255, 255, 255, 0.2);
+        color: white;
+        border: none;
+        border-radius: 10px;
+        min-height: 40px;
+        min-width: 40px;
+        font-weight: 600;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .form-card {
+        background: var(--card-bg);
+        padding: 16px;
+        border-radius: 16px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      .input-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+      }
+
+      input, select {
+        width: 100%;
+        padding: 12px;
+        border-radius: 10px;
+        border: 1px solid var(--border-color);
+        background: var(--input-bg);
+        color: var(--text-color);
+        font-size: 15px;
+        box-sizing: border-box;
+        outline: none;
+      }
+
+      .btn-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        align-items: center;
+        margin-top: 6px;
+      }
+
+      .btn-row button, .btn-row select {
+        min-height: 44px;
+        border-radius: 10px;
+        border: none;
+        padding: 10px 12px;
+        font-weight: 600;
+        cursor: pointer;
+      }
+
+      .calculate-btn {
+        background: #2563eb;
+        color: white;
+        flex: 1 1 140px;
+      }
+
+      .clear-btn {
+        background: #e2e8f0;
+        color: #334155;
+      }
+
+      body.dark .clear-btn {
+        background: #334155;
+        color: #f8fafc;
+      }
+
+      .export-btn {
+        background: #059669;
+        color: white;
+      }
+
+      /* Fixed History Menu Anchored Below Header */
+      #menu {
+        display: none;
+        position: fixed;
+        top: 60px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: calc(100% - 28px);
+        max-width: 692px;
+        z-index: 999;
+        margin: 0;
+        padding: 14px;
+        background: var(--menu-bg);
+        border-radius: 12px;
+        box-shadow: 0 10px 25px rgba(0,0,0,.2);
+        box-sizing: border-box;
+        border: 1px solid var(--border-color);
+      }
+
+      /* Separated Result Card Layout (Arts.html Style) */
+      #result {
+        margin-top: 14px;
+        padding: 0;
+        background: transparent;
+        border: none;
+      }
+
+      #result:empty {
+        display: none;
+      }
+
+      .result-card {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        background: var(--card-bg);
+        padding: 16px;
+        border-radius: 16px;
+        border: 1px solid var(--border-color);
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+      }
+
+      .result-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 6px 0;
+        border-bottom: 1px dashed var(--border-color);
+      }
+
+      .result-item:last-child {
+        border-bottom: none;
+      }
+
+      .result-label {
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--subtext-color);
+      }
+
+      .result-value {
+        font-size: 14px;
+        font-weight: 700;
+        color: var(--text-color);
+      }
+
+      .highlight-division {
+        color: #2563eb;
+      }
+
+      body.dark .highlight-division {
+        color: #60a5fa;
+      }
+
+      /* Modals and Dialog Fixes */
+      .modal-overlay {
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.6);
+        display: none;
+        z-index: 1100;
+      }
+
+      .modal-card {
+        margin: auto;
+        width: min(90%, 360px);
+        background: var(--card-bg);
+        color: var(--text-color);
+        border-radius: 16px;
+        padding: 18px;
+        box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+        border: 1px solid var(--border-color);
+      }
+
+      .modal-actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 8px;
+        margin-top: 14px;
+      }
+
+      .modal-actions button {
+        padding: 10px 14px;
+        border-radius: 10px;
+        border: none;
+        cursor: pointer;
+        font-weight: 600;
+      }
+
+      #dialogCancel {
+        background: var(--border-color);
+        color: var(--text-color);
+      }
+
+      .modal-actions .danger {
+        background: #dc2626;
+        color: white;
+      }
+
+      /* Toast Notification */
+      .toast {
+        position: fixed;
+        left: 50%;
+        bottom: 20px;
+        transform: translateX(-50%) translateY(120%);
+        background: #111827;
+        color: white;
+        padding: 12px 16px;
+        border-radius: 999px;
+        box-shadow: 0 10px 24px rgba(0,0,0,.24);
+        z-index: 1200;
+        transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+        max-width: 90vw;
+        font-size: 14px;
+        pointer-events: none;
+      }
+
+      .toast.show {
+        transform: translateX(-50%) translateY(0);
+      }
+
+      .toast.error {
+        background: #dc2626;
+      }
+
+      @media (max-width: 560px) {
+        .input-row { grid-template-columns: 1fr; }
+        body { padding: 0 12px 88px; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="page-shell">
+      <div class="head">
+        <button class="back-btn" type="button" onclick="goBack()">←</button>
+        <div class="header-text">
+          <p class="eyebrow">Student marks tracker</p>
+          <h2>SCIENCE</h2>
+        </div>
+        <div class="header-actions" style="display:flex; align-items:center; gap:8px;">
+          <div class="time-pill" id="currentTime">--:--</div>
+          <button class="menu-btn" type="button" id="menuBtn" onclick="toggleMenu(event)" aria-label="Open history menu">🕘</button>
+        </div>
+      </div>
+
+      <!-- History Menu Container -->
+      <div id="menu" class="history-menu">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+          <h3 style="margin:0; font-size:16px;">History of students</h3>
+          <button type="button" onclick="clearAllData()" style="background:#fee2e2; color:#dc2626; padding:6px 10px; border-radius:8px; border:none; cursor:pointer;">🗑 Clear All</button>
+        </div>
+        
+        <input type="text" id="historySearchInput" placeholder="🔍 Search student by name..." style="margin-bottom:10px; padding:8px 12px; font-size:13px; border-radius:8px; border:1px solid var(--border-color); width:100%; box-sizing:border-box;">
+
+        <ul id="menuList" style="list-style:none; padding:0; margin:0; max-height:260px; overflow-y:auto;"></ul>
+      </div>
+
+      <!-- Single Main Form Card containing inputs and buttons together -->
+      <div class="form-card">
+        <div class="first">
+          <input type="text" id="studentName" inputmode="text" placeholder="Enter student name" autocomplete="off">
+        </div>
+
+        <div class="input-row">
+          <input type="number" inputmode="decimal" id="Math" placeholder="Math marks">
+          <input type="number" inputmode="decimal" id="eng" placeholder="English marks">
+        </div>
+        <div class="input-row">
+          <input type="number" inputmode="decimal" id="kis" placeholder="Kiswahili marks">
+          <input type="number" inputmode="decimal" id="geo" placeholder="Geography marks">
+        </div>
+        <div class="input-row">
+          <input type="number" inputmode="decimal" id="civ" placeholder="Civics marks">
+          <input type="number" inputmode="decimal" id="hist" placeholder="History marks">
+        </div>
+        <div class="input-row">
+          <input type="number" inputmode="decimal" id="bio" placeholder="Biology marks">
+          <input type="number" inputmode="decimal" id="chem" placeholder="Chemistry marks">
+        </div>
+
+        <input type="number" inputmode="decimal" id="phy" placeholder="Physics marks">
+
+        <div class="btn-row">
+          <button class="calculate-btn" onclick="calculate()">Calculate</button>
+          <button class="clear-btn" onclick="clearForm()">C</button>
+          <select id="exportFormat">
+            <option value="pdf">PDF</option>
+            <option value="csv">CSV</option>
+            <option value="json">JSON</option>
+            <option value="text">Plain Text</option>
+          </select>
+          <button class="export-btn" onclick="exportDataToPDF()">Export</button>
+        </div>
+      </div>
+
+      <!-- Separated Result Display Card Box -->
+      <div id="result"></div>
+    </div>
+
+    <!-- Modals & Notifications -->
+    <div id="dialogOverlay" class="modal-overlay"></div>
+    <div id="confirmDialog" class="modal-card" style="display:none; position:fixed; left:50%; top:50%; transform:translate(-50%, -50%); z-index:1200;">
+      <h3 id="dialogTitle" style="margin-top:0;">Confirm</h3>
+      <p id="dialogMessage">Are you sure?</p>
+      <div class="modal-actions">
+        <button id="dialogCancel" type="button">Cancel</button>
+        <button id="dialogConfirm" class="danger" type="button">Confirm</button>
+      </div>
+    </div>
+    <div id="toast" class="toast"></div>
+
+    <script>
+      "use strict";
+
+      let currentEditingId = null;
+      let lastSubmittedSignature = null;
+      let searchDebounceTimer = null;
+      let elements = {};
+
+      document.addEventListener("DOMContentLoaded", function () {
+        elements = {
+          studentName: document.getElementById("studentName"),
+          Math: document.getElementById("Math"),
+          eng: document.getElementById("eng"),
+          kis: document.getElementById("kis"),
+          geo: document.getElementById("geo"),
+          civ: document.getElementById("civ"),
+          hist: document.getElementById("hist"),
+          bio: document.getElementById("bio"),
+          chem: document.getElementById("chem"),
+          phy: document.getElementById("phy"),
+          result: document.getElementById("result"),
+          menu: document.getElementById("menu"),
+          menuList: document.getElementById("menuList"),
+          menuBtn: document.getElementById("menuBtn"),
+          historySearchInput: document.getElementById("historySearchInput"),
+          currentTime: document.getElementById("currentTime"),
+          dialogOverlay: document.getElementById("dialogOverlay"),
+          confirmDialog: document.getElementById("confirmDialog"),
+          dialogTitle: document.getElementById("dialogTitle"),
+          dialogMessage: document.getElementById("dialogMessage"),
+          dialogConfirm: document.getElementById("dialogConfirm"),
+          dialogCancel: document.getElementById("dialogCancel"),
+          toast: document.getElementById("toast"),
+          calcBtn: document.querySelector(".calculate-btn")
+        };
+
+        if (elements.historySearchInput) {
+          elements.historySearchInput.addEventListener("input", function () {
+            clearTimeout(searchDebounceTimer);
+            searchDebounceTimer = setTimeout(loadMenuStudents, 150);
+          });
+        }
+
+        const formInputs = [
+          elements.studentName, elements.Math, elements.eng,
+          elements.kis, elements.geo, elements.civ,
+          elements.hist, elements.bio, elements.chem, elements.phy
+        ].filter(Boolean);
+
+        formInputs.forEach((input, idx) => {
+          input.addEventListener("keydown", function (e) {
+            if (e.key === "Enter") {
+              e.preventDefault();
+              const next = formInputs[idx + 1];
+              if (next) next.focus();
+              else calculate();
+            }
+          });
+        });
+
+        const isDarkTheme = getUserSetting("theme", "light") === "dark";
+        document.body.classList.toggle("dark", isDarkTheme);
+        document.documentElement.classList.toggle("dark", isDarkTheme);
+        localStorage.setItem("activeTool", "science");
+
+        updateClock();
+        setInterval(updateClock, 1000);
+        loadMenuStudents();
+      });
+
+      function goBack() {
+        window.location.replace("Introduce.html");
+      }
+
+      function updateClock() {
+        if (elements.currentTime) {
+          const now = new Date();
+          elements.currentTime.textContent = now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+        }
+      }
+
+      function showToast(message, type = "success") {
+        if (!elements.toast) return;
+        elements.toast.textContent = message;
+        elements.toast.className = `toast ${type} show`;
+        clearTimeout(showToast.timeoutId);
+        showToast.timeoutId = setTimeout(() => {
+          elements.toast.className = "toast";
+        }, 2200);
+      }
+
+      function showConfirmDialog({ title, message, confirmText = "Confirm", cancelText = "Cancel", onConfirm }) {
+        if (!elements.dialogOverlay || !elements.confirmDialog) return;
+        elements.dialogTitle.textContent = title;
+        elements.dialogMessage.textContent = message;
+        elements.dialogConfirm.textContent = confirmText;
+        elements.dialogCancel.textContent = cancelText;
+
+        elements.dialogOverlay.style.display = "block";
+        elements.confirmDialog.style.display = "block";
+
+        const closeDialog = () => {
+          elements.dialogOverlay.style.display = "none";
+          elements.confirmDialog.style.display = "none";
+          elements.dialogConfirm.onclick = null;
+          elements.dialogCancel.onclick = null;
+          elements.dialogOverlay.onclick = null;
+        };
+
+        elements.dialogConfirm.onclick = () => { closeDialog(); if (onConfirm) onConfirm(); };
+        elements.dialogCancel.onclick = closeDialog;
+        elements.dialogOverlay.onclick = closeDialog;
+      }
+
+      function getUserSetting(key, fallback) {
+        try {
+          const currentUser = localStorage.getItem("currentUser");
+          if (!currentUser) return fallback;
+          const userSettings = JSON.parse(localStorage.getItem("userSettings") || "{}");
+          return userSettings[currentUser]?.[key] ?? fallback;
+        } catch (e) {
+          return fallback;
+        }
+      }
+
+      function escapeHtml(text) {
+        return String(text ?? "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      function getStorageKey() {
+        const currentUser = localStorage.getItem("currentUser");
+        return currentUser ? "students_" + currentUser : "students";
+      }
+
+      function normalizeStudentRecords(records) {
+        if (!Array.isArray(records)) return [];
+        return records.map((student, index) => ({
+          id: String(student.id || `${Date.now()}-${index + 1}`),
+          name: student.name || "",
+          marks: Array.isArray(student.marks) ? student.marks : [],
+          best7: Array.isArray(student.best7) ? student.best7 : [],
+          points: student.points ?? 0,
+          division: student.division || "N/A",
+          isFavorite: Boolean(student.isFavorite || student.pinned),
+          createdAt: student.createdAt || new Date().toISOString(),
+          updatedAt: student.updatedAt || student.createdAt || new Date().toISOString()
+        }));
+      }
+
+      function readStoredStudentData() {
+        try {
+          const rawData = localStorage.getItem(getStorageKey());
+          if (!rawData) return [];
+          return normalizeStudentRecords(JSON.parse(rawData));
+        } catch (error) {
+          console.error("Storage Read Error:", error);
+          return [];
+        }
+      }
+
+      function saveStoredStudentData(data) {
+        try {
+          localStorage.setItem(getStorageKey(), JSON.stringify(data));
+        } catch (e) {
+          showToast("Storage quota exceeded!", "error");
+        }
+      }
+
+      function getFormValues() {
+        return [
+          Number(elements.Math.value), Number(elements.eng.value),
+          Number(elements.kis.value), Number(elements.geo.value),
+          Number(elements.civ.value), Number(elements.hist.value),
+          Number(elements.bio.value), Number(elements.chem.value),
+          Number(elements.phy.value)
+        ];
+      }
+
+      function getPoint(mark) {
+        if (mark >= 75) return 1;
+        if (mark >= 65) return 2;
+        if (mark >= 45) return 3;
+        if (mark >= 35) return 4;
+        return 5;
+      }
+
+      function getCalculatedSummary(studentName, marks) {
+        const sortedMarks = [...marks].sort((a, b) => b - a);
+        const best7 = sortedMarks.slice(0, 7);
+        let totalPoints = 0;
+
+        for (let i = 0; i < best7.length; i++) {
+          totalPoints += getPoint(best7[i]);
+        }
+
+        let division = "Division 0 (Fail)";
+        if (totalPoints <= 17) division = "Division I";
+        else if (totalPoints <= 22) division = "Division II";
+        else if (totalPoints <= 25) division = "Division III";
+        else if (totalPoints <= 33) division = "Division IV";
+
+        return { studentName, best7, totalPoints, division };
+      }
+
+      function buildResultMarkup(studentName, best7, totalPoints, division) {
+        return `
+          <div class="result-card">
+            <div class="result-item">
+              <span class="result-label">Student Name</span>
+              <span class="result-value">${escapeHtml(studentName || "Unnamed Student")}</span>
+            </div>
+            <div class="result-item">
+              <span class="result-label">Best 7 Marks</span>
+              <span class="result-value">${best7.join(", ")}</span>
+            </div>
+            <div class="result-item">
+              <span class="result-label">Total Points</span>
+              <span class="result-value">${totalPoints}</span>
+            </div>
+            <div class="result-item">
+              <span class="result-label">Division</span>
+              <span class="result-value highlight-division">${escapeHtml(division)}</span>
+            </div>
+          </div>
+        `;
+      }
+
+      function setFormMode(isEditing) {
+        if (elements.calcBtn) {
+          elements.calcBtn.textContent = isEditing ? "Update" : "Calculate";
+        }
+      }
+
+      function resetFormState() {
+        const inputs = [
+          elements.studentName, elements.Math, elements.eng, elements.kis,
+          elements.geo, elements.civ, elements.hist, elements.bio,
+          elements.chem, elements.phy
+        ];
+        inputs.forEach(input => { if (input) input.value = ""; });
+        if (elements.result) elements.result.innerHTML = "";
+        currentEditingId = null;
+        lastSubmittedSignature = null;
+        setFormMode(false);
+      }
+
+      function clearForm() {
+        showConfirmDialog({
+          title: "Clear fields",
+          message: "Clear current entry form?",
+          confirmText: "Clear",
+          onConfirm: () => {
+            resetFormState();
+            if (getUserSetting("notifications", "on") !== "off") {
+              showToast("Cleared form.");
+            }
+          }
+        });
+      }
+
+      function clearAllData() {
+        showConfirmDialog({
+          title: "Delete all records",
+          message: "Permanently delete all stored records for this profile?",
+          confirmText: "Delete All",
+          onConfirm: () => {
+            localStorage.removeItem(getStorageKey());
+            resetFormState();
+            loadMenuStudents();
+            showToast("History cleared.");
+          }
+        });
+      }
+
+      function toggleMenu(event) {
+        if (event) event.stopPropagation();
+        if (!elements.menu) return;
+        const isVisible = elements.menu.style.display === "block";
+        elements.menu.style.display = isVisible ? "none" : "block";
+        if (!isVisible) loadMenuStudents();
+      }
+
+      function toggleFavorite(studentId) {
+        const data = readStoredStudentData();
+        const index = data.findIndex(item => item.id === String(studentId));
+        if (index !== -1) {
+          data[index].isFavorite = !data[index].isFavorite;
+          saveStoredStudentData(data);
+          loadMenuStudents();
+          showToast(data[index].isFavorite ? "Pinned to top!" : "Unpinned.");
+        }
+      }
+
+      function calculate() {
+        const studentName = elements.studentName.value.trim();
+        const marks = getFormValues();
+
+        for (let i = 0; i < marks.length; i++) {
+          if (isNaN(marks[i]) || marks[i] < 0 || marks[i] > 100) {
+            showToast("Enter valid marks between 0 and 100.", "error");
+            return;
+          }
+        }
+
+        const summary = getCalculatedSummary(studentName, marks);
+        elements.result.innerHTML = buildResultMarkup(
+          summary.studentName, summary.best7, summary.totalPoints, summary.division
+        );
+
+        const data = readStoredStudentData();
+
+        if (currentEditingId) {
+          const index = data.findIndex(record => record.id === String(currentEditingId));
+          if (index === -1) {
+            showToast("Record not found.", "error");
+            return;
+          }
+
+          data[index] = {
+            ...data[index],
+            name: studentName,
+            marks: marks,
+            best7: summary.best7,
+            points: summary.totalPoints,
+            division: summary.division,
+            updatedAt: new Date().toISOString()
+          };
+
+          saveStoredStudentData(data);
+          resetFormState();
+          loadMenuStudents();
+          showToast("Record updated successfully.");
+          return;
+        }
+
+        const signature = JSON.stringify({ name: studentName, marks });
+        if (lastSubmittedSignature === signature) {
+          showToast("No changes detected.");
+          return;
+        }
+
+        const newRecord = {
+          id: `${Date.now()}-${Math.random().toString(36).substr(2, 6)}`,
+          name: studentName,
+          marks: marks,
+          best7: summary.best7,
+          points: summary.totalPoints,
+          division: summary.division,
+          isFavorite: false,
+          createdAt: new Date().toISOString(),
+          updatedAt: new Date().toISOString()
+        };
+
+        data.push(newRecord);
+        saveStoredStudentData(data);
+        lastSubmittedSignature = signature;
+        loadMenuStudents();
+        showToast("Record saved successfully.");
+      }
+
+      function loadMenuStudents() {
+        if (!elements.menuList) return;
+        const data = readStoredStudentData();
+        const searchQuery = (elements.historySearchInput?.value || "").toLowerCase().trim();
+        
+        elements.menuList.innerHTML = "";
+
+        if (data.length === 0) {
+          elements.menuList.innerHTML = "<li style='padding:8px 0; color:var(--subtext-color); font-size:13px;'>No history found.</li>";
+          return;
+        }
+
+        const filtered = data.filter(student => (student.name || "Unnamed Student").toLowerCase().includes(searchQuery));
+        filtered.sort((a, b) => (b.isFavorite ? 1 : 0) - (a.isFavorite ? 1 : 0));
+
+        if (filtered.length === 0) {
+          elements.menuList.innerHTML = "<li style='padding:8px 0; color:var(--subtext-color); font-size:13px;'>No matching records.</li>";
+          return;
+        }
+
+        const fragment = document.createDocumentFragment();
+
+        filtered.forEach(student => {
+          const li = document.createElement("li");
+          li.style.cssText = "display:flex; justify-content:space-between; align-items:center; padding:8px 0; border-bottom:1px solid var(--border-color);";
+
+          const info = document.createElement("div");
+          info.style.cssText = "display:flex; flex-direction:column; gap:2px;";
+
+          const nameRow = document.createElement("div");
+          nameRow.style.cssText = "display:flex; align-items:center; gap:6px;";
+
+          const favBtn = document.createElement("span");
+          favBtn.textContent = student.isFavorite ? "⭐" : "☆";
+          favBtn.style.cssText = "cursor:pointer; font-size:15px;";
+          favBtn.onclick = (e) => { e.stopPropagation(); toggleFavorite(student.id); };
+
+          const name = document.createElement("span");
+          name.textContent = student.name || "Unnamed Student";
+          name.style.cssText = "cursor:pointer; font-weight:600; color:var(--text-color);";
+          name.onclick = () => {
+            elements.result.innerHTML = buildResultMarkup(student.name, student.best7, student.points, student.division);
+            elements.menu.style.display = "none";
+          };
+
+          nameRow.appendChild(favBtn);
+          nameRow.appendChild(name);
+
+          const dateLabel = student.updatedAt && student.updatedAt !== student.createdAt
+            ? `Updated: ${formatTimestamp(student.updatedAt)}`
+            : `Created: ${formatTimestamp(student.createdAt)}`;
+
+          const meta = document.createElement("div");
+          meta.style.cssText = "font-size:12px; color:var(--subtext-color); padding-left:21px;";
+          meta.textContent = `Points: ${student.points} | ${student.division} • ${dateLabel}`;
+
+          info.appendChild(nameRow);
+          info.appendChild(meta);
+
+          const actions = document.createElement("div");
+          actions.style.cssText = "display:flex; gap:6px; align-items:center;";
+
+          const editBtn = document.createElement("button");
+          editBtn.textContent = "✏";
+          editBtn.style.cssText = "padding:6px 8px; background:var(--border-color); color:var(--text-color); border:none; border-radius:6px; cursor:pointer;";
+          editBtn.onclick = (e) => {
+            e.stopPropagation();
+            elements.studentName.value = student.name || "";
+            elements.Math.value = student.marks[0] ?? "";
+            elements.eng.value = student.marks[1] ?? "";
+            elements.kis.value = student.marks[2] ?? "";
+            elements.geo.value = student.marks[3] ?? "";
+            elements.civ.value = student.marks[4] ?? "";
+            elements.hist.value = student.marks[5] ?? "";
+            elements.bio.value = student.marks[6] ?? "";
+            elements.chem.value = student.marks[7] ?? "";
+            elements.phy.value = student.marks[8] ?? "";
+            currentEditingId = student.id;
+            setFormMode(true);
+            elements.menu.style.display = "none";
+          };
+
+          const delBtn = document.createElement("button");
+          delBtn.textContent = "🗑";
+          delBtn.style.cssText = "padding:6px 8px; background:#fee2e2; color:#dc2626; border:none; border-radius:6px; cursor:pointer;";
+          delBtn.onclick = (e) => {
+            e.stopPropagation();
+            showConfirmDialog({
+              title: "Delete Student",
+              message: `Remove ${student.name || "this student"}?`,
+              confirmText: "Delete",
+              onConfirm: () => {
+                const currentData = readStoredStudentData().filter(item => item.id !== student.id);
+                saveStoredStudentData(currentData);
+                loadMenuStudents();
+                elements.result.innerHTML = "";
+                showToast("Record removed.");
+              }
+            });
+          };
+
+          actions.appendChild(editBtn);
+          actions.appendChild(delBtn);
+
+          li.appendChild(info);
+          li.appendChild(actions);
+          fragment.appendChild(li);
+        });
+
+        elements.menuList.appendChild(fragment);
+      }
+
+      function formatTimestamp(value) {
+        if (!value) return "-";
+        return new Date(value).toLocaleString([], {
+          month: "short", day: "numeric", hour: "2-digit", minute: "2-digit"
+        });
+      }
+
+      function downloadFile(filename, content, mimeType) {
+        const blob = new Blob([content], { type: mimeType });
+        const link = document.createElement("a");
+        link.href = URL.createObjectURL(blob);
+        link.download = filename;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+      }
+
+      function exportDataToPDF() {
+        const currentUser = localStorage.getItem("currentUser") || "Guest";
+        const data = readStoredStudentData();
+
+        if (!data.length) {
+          showToast("No student history to export.", "error");
+          return;
+        }
+
+        const format = document.getElementById("exportFormat")?.value || "pdf";
+        const title = "Science Student History";
+        const safeUser = currentUser.replace(/[^a-z0-9._-]+/gi, "_");
+
+        if (format === "pdf") {
+          try {
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF();
+            doc.setFontSize(16);
+            doc.text(title, 14, 15);
+            doc.setFontSize(10);
+            doc.text(`User: ${currentUser} | Date: ${new Date().toLocaleDateString()}`, 14, 22);
+
+            const tableRows = data.map((item, idx) => [
+              idx + 1,
+              item.name || "Unnamed",
+              Array.isArray(item.marks) ? item.marks.join(", ") : "-",
+              Array.isArray(item.best7) ? item.best7.join(", ") : "-",
+              item.points ?? "-",
+              item.division || "-"
+            ]);
+
+            doc.autoTable({
+              startY: 26,
+              head: [["#", "Name", "Marks", "Best 7", "Points", "Division"]],
+              body: tableRows,
+              theme: "striped",
+              styles: { fontSize: 8 }
+            });
+
+            doc.save(`Science_History_${safeUser}.pdf`);
+            showToast("PDF exported successfully.");
+          } catch (err) {
+            console.error("PDF generation failed:", err);
+            showToast("Failed to generate PDF.", "error");
+          }
+        } else if (format === "csv") {
+          const headers = ["Student Name", "Best 7", "Points", "Division"];
+          const rows = data.map(s => [
+            `"${(s.name || "").replace(/"/g, '""')}"`,
+            `"${(Array.isArray(s.best7) ? s.best7.join(" ") : "")}"`,
+            s.points ?? 0,
+            `"${s.division || ""}"`
+          ].join(","));
+          downloadFile(`Science_History_${safeUser}.csv`, [headers.join(","), ...rows].join("\n"), "text/csv");
+          showToast("Exported as CSV.");
+        } else if (format === "json") {
+          downloadFile(`Science_History_${safeUser}.json`, JSON.stringify(data, null, 2), "application/json");
+          showToast("Exported as JSON.");
+        } else if (format === "text") {
+          const lines = data.map((s, i) => `${i + 1}. ${s.name} | Points: ${s.points} | Division: ${s.division}`);
+          downloadFile(`Science_History_${safeUser}.txt`, lines.join("\n"), "text/plain");
+          showToast("Exported as Text.");
+        }
+      }
+
+      document.addEventListener("click", function (e) {
+        if (!elements.menu || !elements.menuBtn) return;
+        if (!elements.menu.contains(e.target) && !elements.menuBtn.contains(e.target)) {
+          elements.menu.style.display = "none";
+        }
+      });
+    </script>
+  </body>
+</html>

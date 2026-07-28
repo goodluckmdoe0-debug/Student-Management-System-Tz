@@ -1,0 +1,181 @@
+body{
+  background: #f5f5f5;
+}
+
+/* Top Bar */
+
+.topbar{
+    background:blue;
+    color:white;
+    height:70px;
+
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+
+    padding:0 15px;
+}
+
+.topbar h2{
+  padding: 10px;
+    flex:1;
+    margin-left:25px;
+    font-size:28px;
+}
+
+.back,
+.menu{
+    font-size:30px;
+    cursor:pointer;
+}
+
+/* Sections */
+
+.section{
+    margin:20px 15px;
+}
+
+.section h3{
+    margin-bottom:10px;
+    color:#333;
+}
+
+/* Setting Item */
+
+.item{
+    background:white;
+
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+
+    padding:18px;
+
+    border-bottom:1px solid #ddd;
+}
+
+.item:first-child{
+    border-top-left-radius:12px;
+    border-top-right-radius:12px;
+}
+
+.item:last-child{
+    border-bottom:none;
+    border-bottom-left-radius:12px;
+    border-bottom-right-radius:12px;
+}
+
+
+/* Dark Mode */
+.dark{
+    background:#121212;
+}
+
+/* White cards remain white */
+.dark .card{
+    background:black;
+}
+
+/* Settings title */
+.dark .topbar h2{
+    color:white;
+}
+
+/* Section titles */
+.dark .section h3{
+    color:white;
+}
+
+/* Text inside the white cards stays black */
+.dark .item{
+    color:black;
+}
+
+.back-btn {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  padding: 20px 10px;
+  font-size: 18px;
+  border: none;
+  background: #f1f1f1;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+/* ===== DARK MODE ===== */
+
+body.dark{
+    background:#121212;
+    color:white;
+}
+
+body.dark .topbar{
+    background:#1b1b1b;
+    color:white;
+}
+
+body.dark .section{
+    background:#1f1f1f;
+    color:white;
+}
+
+body.dark .item{
+    color:white;
+    border-bottom:1px solid #333;
+}
+
+body.dark input{
+    background:#2c2c2c;
+    color:white;
+    border:1px solid #555;
+}
+
+body.dark button{
+    background:#333;
+    color:white;
+}
+
+body.dark a{
+    color:#4da3ff;
+}
+
+body.dark{
+    background:#121212;
+    color:white;
+}
+
+body.dark .head{
+    background:#1b1b1b;
+    color:white;
+}
+
+body.dark input{
+    background:#2c2c2c;
+    color:white;
+    border:1px solid #555;
+}
+
+body.dark #menu{
+    background:#1f1f1f;
+    color:white;
+}
+
+body.dark #result{
+    background:#1f1f1f;
+    color:white;
+}
+
+body.dark .item span{
+    color:white;
+}
+
+body.dark .section{
+    background:#1f1f1f;
+}
+
+body.dark .item{
+    background:#2b2b2b;
+    color:white;
+    border-bottom:1px solid #444;
+}
